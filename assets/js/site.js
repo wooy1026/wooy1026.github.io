@@ -7,6 +7,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const ROOT = document.body.dataset.root || "";
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const EASE = "cubic-bezier(.22, 1, .36, 1)";
   const PAGE = document.body.dataset.page || "";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -21,8 +23,12 @@
   if (toggle) {
     toggle.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem("theme", next); } catch (e) {}
+      const apply = () => {
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      };
+      if (document.startViewTransition && !REDUCE) document.startViewTransition(apply);
+      else apply();
     });
   }
 
@@ -36,17 +42,48 @@
   }
 
   /* ---------- 스크롤 시 나타나기 ---------- */
-  const io = "IntersectionObserver" in window
-    ? new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      }), { threshold: 0.08 })
+  // 이미지: 받아지는 대로 부드럽게 페이드 인
+  const fadeIn = (root) => $$("img", root).forEach((im) => {
+    if (im.complete && im.naturalWidth) return;
+    im.classList.add("fade");
+    const done = () => im.classList.add("loaded");
+    im.addEventListener("load", done, { once: true });
+    im.addEventListener("error", done, { once: true });
+  });
+  // 스크롤해서 화면에 들어올 때 한 번 떠오르기 (같이 들어온 것끼리만 순서대로)
+  // 애니메이션이 끝나면 클래스를 지워서, 카드 고유의 호버 효과에 영향이 없게 함
+  const io = "IntersectionObserver" in window && !REDUCE
+    ? new IntersectionObserver((es) => {
+        let k = 0;
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          io.unobserve(el);
+          el.style.animationDelay = `${Math.min(k++, 6) * 70}ms`;
+          el.classList.add("in");
+          el.addEventListener("animationend", function end(ev) {
+            if (ev.target !== el) return;
+            el.removeEventListener("animationend", end);
+            el.classList.remove("reveal", "in");
+            el.style.animationDelay = "";
+          });
+        });
+      }, { threshold: 0.06, rootMargin: "0px 0px -4% 0px" })
     : null;
-  const reveal = (els) => els.forEach((el, i) => {
+  const reveal = (els) => els.forEach((el) => {
+    fadeIn(el);
     if (!io) return;
     el.classList.add("reveal");
-    el.style.transitionDelay = `${Math.min(i, 8) * 50}ms`;
     io.observe(el);
   });
+
+  // 모달 닫기 애니메이션 (Esc 포함)
+  const closeModal = (dlg) => {
+    if (!dlg.open || dlg.classList.contains("closing")) return;
+    if (REDUCE) return dlg.close();
+    dlg.classList.add("closing");
+    setTimeout(() => { dlg.classList.remove("closing"); dlg.close(); }, 220);
+  };
 
   const year = $("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
@@ -82,7 +119,8 @@
   function entDialog(list) {
     const dlg = $("#entDialog");
     if (!dlg) return () => {};
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) closeModal(dlg); });
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeModal(dlg); });
     return (i) => {
       const it = list[i];
       const musicName = (it.musicType || "").toLowerCase() === "youtube" ? "YouTube Music" : "Spotify";
@@ -99,9 +137,159 @@
             ${it.site ? `<a class="btn" href="${esc(it.site)}" target="_blank" rel="noopener">${SVG_LINK}공식 페이지</a>` : ""}
           </div>
         </div>`;
-      $(".modal-close", dlg).addEventListener("click", () => dlg.close());
+      $(".modal-close", dlg).addEventListener("click", () => closeModal(dlg));
       dlg.showModal();
     };
+  }
+
+
+  /* ---------- 사진 크게 보기 (라이트박스) ----------
+     - 썸네일에서 확대되며 열리고, 닫을 때 다시 썸네일로 돌아감
+     - 이전/다음: 옆으로 미끄러지며 넘어감, 모바일은 손가락을 따라 움직임
+     - 작은 사진을 먼저 띄우고 큰 사진이 준비되면 바꿔 끼움 (기다림 없음) */
+  function lightbox(list, thumbOf) {
+    const dlg = $("#lbDialog");
+    if (!dlg) return;
+    const fig = $("figure", dlg), cap = $("figcaption", dlg);
+    const stage = document.createElement("div");
+    stage.className = "lb-stage";
+    $("img", fig).replaceWith(stage);
+    const n = list.length;
+    let cur = 0, curImg = null, anims = [];
+    // 애니메이션이 끝나면 fn 실행 (onfinish 가 안 오는 환경 대비 타이머 보조)
+    const after = (anim, ms, fn) => {
+      let done = false;
+      const once = () => { if (!done) { done = true; fn(); } };
+      anim.addEventListener("finish", once);
+      setTimeout(once, ms + 80);
+    };
+
+    const ratio = (g) => (g.w && g.h ? g.w / g.h : 3 / 4);
+    const fit = (g) => {
+      const r = ratio(g);
+      const h = Math.min(innerHeight * 0.78, (innerWidth * (innerWidth < 640 ? 0.94 : 0.84)) / r);
+      stage.style.width = `${Math.round(h * r)}px`;
+      stage.style.height = `${Math.round(h)}px`;
+    };
+    const makeImg = (g) => {
+      const im = new Image();
+      im.className = "lb-img"; im.alt = g.title || ""; im.draggable = false;
+      im.src = url(g.thumb || g.src);
+      const big = url(g.large || g.src);
+      if (big !== im.src) {
+        const hi = new Image(); hi.src = big;
+        (hi.decode ? hi.decode() : Promise.resolve()).then(() => { im.src = big; }, () => {});
+      }
+      return im;
+    };
+    const preload = (i) => { const g = list[(i + n) % n]; new Image().src = url(g.large || g.src); };
+    const setCap = (g) => {
+      cap.innerHTML = `${esc(g.title)}<small>${esc(g.date)}${g.meta ? " · " + esc(g.meta) : ""} · ${cur + 1}/${n}</small>${g.desc ? `<div>${esc(g.desc)}</div>` : ""}`;
+      if (!REDUCE && cap.animate) cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE });
+    };
+
+    // dir: -1 이전, 1 다음, 0 바로 표시 / fromX: 스와이프하던 위치에서 이어서 움직임
+    const go = (i, dir = 0, fromX = 0) => {
+      anims.forEach((a) => a.finish()); anims = [];
+      cur = (i + n) % n;
+      const g = list[cur], old = curImg;
+      fit(g);
+      curImg = makeImg(g);
+      stage.appendChild(curImg);
+      setCap(g);
+      preload(cur + 1); preload(cur - 1);
+      if (!old) return;
+      if (!dir || REDUCE || !old.animate) { old.remove(); return; }
+      const dist = Math.min(stage.offsetWidth * 0.45, 260);
+      const opt = { duration: 420, easing: EASE, fill: "forwards" };
+      const a1 = old.animate([
+        { transform: `translateX(${fromX}px)`, opacity: 1 },
+        { transform: `translateX(${fromX - dir * dist}px) scale(.96)`, opacity: 0 },
+      ], opt);
+      after(a1, 420, () => old.remove());
+      const a2 = curImg.animate([
+        { transform: `translateX(${dir * dist * 0.8}px) scale(.96)`, opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ], opt);
+      after(a2, 420, () => a2.cancel());
+      anims = [a1, a2];
+    };
+
+    // 썸네일 위치 <-> 큰 사진 위치 사이를 움직이는 변환값
+    const flip = (thumb) => {
+      if (!thumb) return null;
+      const a = thumb.getBoundingClientRect(), b = stage.getBoundingClientRect();
+      if (!a.width || a.bottom < 0 || a.top > innerHeight) return null;     // 화면 밖이면 생략
+      return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    };
+
+    const open = (i) => {
+      curImg && curImg.remove(); curImg = null;
+      go(i);
+      dlg.showModal();
+      const t = !REDUCE && curImg.animate && flip(thumbOf(i));
+      if (t) {
+        curImg.style.transformOrigin = "0 0";
+        const a = curImg.animate([{ transform: t, borderRadius: "6px" }, { transform: "none" }], { duration: 420, easing: EASE });
+        const im = curImg;
+        after(a, 420, () => { im.style.transformOrigin = ""; });
+      }
+    };
+
+    const close = () => {
+      if (!dlg.open || dlg.classList.contains("closing")) return;
+      anims.forEach((a) => a.finish()); anims = [];
+      if (REDUCE || !curImg || !curImg.animate) return dlg.close();
+      dlg.classList.add("closing");
+      const t = flip(thumbOf(cur));
+      curImg.style.transformOrigin = "0 0";
+      const a = curImg.animate(
+        t ? [{ transform: "none" }, { transform: t }]
+          : [{ transform: "none", opacity: 1 }, { transform: "scale(.94)", opacity: 0 }],
+        { duration: t ? 340 : 220, easing: t ? EASE : "ease-in", fill: "forwards" });
+      const im = curImg;
+      after(a, t ? 340 : 220, () => { dlg.classList.remove("closing"); dlg.close(); a.cancel(); im.style.transformOrigin = ""; });
+    };
+
+    $(".lb-prev", dlg).addEventListener("click", () => go(cur - 1, -1));
+    $(".lb-next", dlg).addEventListener("click", () => go(cur + 1, 1));
+    $(".modal-close", dlg).addEventListener("click", close);
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.classList.contains("lightbox")) close(); });
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") go(cur - 1, -1);
+      if (e.key === "ArrowRight") go(cur + 1, 1);
+    });
+    addEventListener("resize", () => { if (dlg.open) fit(list[cur]); });
+
+    // 모바일 스와이프: 손가락을 따라 움직이다가 놓으면 넘어가거나 제자리로
+    let sx = null, sy = 0, dx = 0, horiz = null;
+    stage.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      anims.forEach((a) => a.finish()); anims = [];
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; horiz = null;
+    }, { passive: true });
+    stage.addEventListener("touchmove", (e) => {
+      if (sx === null) return;
+      const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+      if (horiz === null && Math.abs(mx) + Math.abs(my) > 8) horiz = Math.abs(mx) > Math.abs(my);
+      if (!horiz) return;
+      dx = mx;
+      curImg.style.transform = `translateX(${dx}px)`;
+      curImg.style.opacity = String(1 - Math.min(Math.abs(dx) / 600, 0.35));
+    }, { passive: true });
+    const end = () => {
+      if (sx === null) return;
+      sx = null;
+      if (!horiz || !curImg) return;
+      const img = curImg, from = dx;
+      img.style.transform = ""; img.style.opacity = "";
+      if (Math.abs(from) > 60) go(cur + (from < 0 ? 1 : -1), from < 0 ? 1 : -1, from);
+      else if (!REDUCE && img.animate) img.animate([{ transform: `translateX(${from}px)` }, { transform: "none" }], { duration: 300, easing: EASE });
+    };
+    stage.addEventListener("touchend", end);
+    stage.addEventListener("touchcancel", end);
+    return open;
   }
 
   /* ---------- 페이지별 ---------- */
@@ -206,34 +394,8 @@
       window.addEventListener("resize", layout);
       reveal(btns);
 
-      const dlg = $("#lbDialog"), img = $("img", dlg), cap = $("figcaption", dlg);
-      let cur = 0;
-      const show = (i) => {
-        cur = (i + list.length) % list.length;
-        const g = list[cur];
-        img.src = url(g.large || g.src);
-        img.alt = g.title || "";
-        cap.innerHTML = `${esc(g.title)}<small>${esc(g.date)}${g.meta ? " · " + esc(g.meta) : ""} · ${cur + 1}/${list.length}</small>${g.desc ? `<div>${esc(g.desc)}</div>` : ""}`;
-        const next = list[(cur + 1) % list.length];           // 다음 사진 미리 받기
-        new Image().src = url(next.large || next.src);
-      };
-      el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); dlg.showModal(); });
-      $(".lb-prev", dlg).addEventListener("click", () => show(cur - 1));
-      $(".lb-next", dlg).addEventListener("click", () => show(cur + 1));
-      $(".modal-close", dlg).addEventListener("click", () => dlg.close());
-      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.classList.contains("lightbox")) dlg.close(); });
-      dlg.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") show(cur - 1);
-        if (e.key === "ArrowRight") show(cur + 1);
-      });
-      let sx = null;                                           // 모바일 스와이프
-      dlg.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
-      dlg.addEventListener("touchend", (e) => {
-        if (sx === null) return;
-        const dx = e.changedTouches[0].clientX - sx;
-        if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
-        sx = null;
-      });
+      const openLb = lightbox(list, (i) => $("img", btns[i]));
+      el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && openLb) openLb(+b.dataset.i); });
     },
 
     post() {
