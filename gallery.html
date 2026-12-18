@@ -1,159 +1,69 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>신비로우엉 — Entertainment</title>
-  <link href="https://cdn.jsdelivr.net/gh/naver/d2coding-font@latest/web/D2Coding.css" rel="stylesheet" type="text/css">
-
-  <style>
-    /* 기본 레이아웃 */
-    *{margin:0;padding:0;box-sizing:border-box;transition:0.2s linear}
-    body{background:#F5F5F5;font-family:'D2Coding','monospace'}
-    .box{max-width:1200px;margin:0 auto;width:100%}
-    .blog-zone{display:flex;flex-direction:row;width:100%;margin-top:16px;column-gap:16px}
-    .gallery-content{
-      position:relative; /* 백버튼의 기준 */
-      flex:1 1 auto;
-      background:#fff;color:#2D2D2D;border-radius:8px;
-      min-height:600px;padding:20px 30px;
-      box-shadow:0 4px 16px rgba(0,0,0,.15)
-    }
-    .content-title{color:#229799;font-size:4rem;font-weight:700;margin:20px 20px 0 50px}
-
-    /* ✅ 컨텐츠 박스 우측 상단 고정 (외부 fixed 규칙 무력화) */
-    .back-btn{
-      position:absolute !important;  /* fixed 규칙 덮어쓰기 */
-      inset:auto 30px auto auto;     /* right:30px */
-      top:20px;
-      font-size:16px;color:#229799;text-decoration:none;cursor:pointer;
-      transition:transform .3s cubic-bezier(.4,0,.2,1)
-    }
-    .back-btn:hover{transform:translateX(-10px)}
-
-    .top-btn{position:fixed;right:20px;bottom:32px;width:70px;height:70px;border-radius:50%;cursor:pointer;background:#229799;text-align:center;font-size:18px;line-height:70px;color:#fff;font-weight:700;text-decoration:none}
-    .top-btn:hover{background:#1a6e6e}
-    .container{padding:15px}
-
-    /* 썸네일 그리드 */
-    .image-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.4rem}
-    .image-container img{width:100%;height:auto;display:block;border-radius:5px;cursor:pointer;transition:transform .3s ease}
-    .image-container img:hover{transform:scale(1.05)}
-
-    /* 라이트박스 */
-    .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:24px}
-    .lightbox.open{display:flex}
-    .lb-card{
-      background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);
-      display:grid;grid-template-columns:minmax(300px,1fr) 360px;max-width:1100px;width:92vw;height:82vh;overflow:hidden;
-      transform:scale(.92);opacity:0;transition:transform 400ms ease,opacity 400ms ease
-    }
-    .lightbox.open .lb-card{transform:none;opacity:1}
-    .lb-img-wrap{position:relative;width:100%;height:100%;overflow:hidden}
-    .lb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-    .lb-side{padding:18px;display:flex;flex-direction:column;gap:10px;border-left:1px solid rgba(0,0,0,.08);overflow:auto}
-    .lb-title{font-weight:800;color:#229799}
-    .lb-meta{font-size:.9rem;opacity:.75}
-    .lb-desc{line-height:1.65;white-space:pre-line}
-    .lb-close{position:absolute;top:16px;right:24px;width:40px;height:40px;border-radius:50%;background:rgba(0, 0, 0, 0.48);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:20px}
-    .lb-close:hover{background:rgba(0,0,0,.6)}
-    @media (max-width:900px){
-      .lb-card{grid-template-columns:1fr;width:95vw;height:auto;max-height:90vh}
-      .lb-side{border-left:none;border-top:1px solid rgba(0,0,0,.08)}
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery — 신비로우엉</title>
+  <meta name="description" content="소중한 순간들을 담은 사진 모음">
+  <meta property="og:title" content="Gallery — 신비로우엉">
+  <meta property="og:description" content="소중한 순간들을 담은 사진 모음">
+  <meta name="theme-color" content="#229799">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/d2coding@1.3.2/d2coding-subset.css">
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
+<body data-page="gallery" data-root="">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-dot"></span>신비로우엉</a>
+      <nav class="nav" aria-label="메뉴">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="blog.html">Blog</a>
+        <a href="entertainment.html">Entertainment</a>
+        <a href="gallery.html" aria-current="page">Gallery</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="다크 모드 전환">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+  </header>
 
-<body>
-  <div class="box">
-    <div class="blog-zone">
-      <div class="gallery-content">
-        <div class="content-title">Gallery.</div>
-        <a class="back-btn" href="index.html">《 HOME</a>
+  <main>
+    <div class="wrap">
+      <header class="page-head">
+        <p class="eyebrow">Photos</p>
+        <h1 class="page-title">Gallery<span class="dot">.</span></h1>
+        <p class="page-desc">나의 소중한 순간들을 담은 공간이에요.</p>
+      </header>
+      <div class="masonry" id="gallery"></div>
+    </div>
 
-        <div class="container">
-          <div class="image-container" id="imageContainer"></div>
-        </div>
+    <dialog class="modal lb" id="lbDialog" aria-label="사진 크게 보기">
+      <button class="modal-close" type="button" aria-label="닫기">✕</button>
+      <button class="lb-nav lb-prev" type="button" aria-label="이전 사진">‹</button>
+      <div class="lightbox"><figure><img alt=""><figcaption></figcaption></figure></div>
+      <button class="lb-nav lb-next" type="button" aria-label="다음 사진">›</button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span data-year>2026</span> 최우영 · 신비로우엉</span>
+      <div class="socials">
+        <a class="gh" href="https://github.com/wooy1026" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        <a class="dc" href="https://discord.gg/AyeqzEy5eu" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+        <a class="ig" href="https://www.instagram.com/wooy1026_c/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+        <a class="yt" href="https://www.youtube.com/@wooyoung1026" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
       </div>
     </div>
-    <a class="top-btn" href="#top">TOP</a>
-  </div>
+  </footer>
 
-  <!-- 라이트박스 -->
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <div class="lb-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-describedby="lbDesc">
-      <div class="lb-img-wrap"><img class="lb-img" id="lbImg" alt=""></div>
-      <aside class="lb-side">
-        <div class="lb-title" id="lbTitle"></div>
-        <div class="lb-meta"  id="lbMeta"></div>
-        <div class="lb-desc"  id="lbDesc"></div>
-      </aside>
-      <button class="lb-close" id="lbClose" aria-label="닫기">✕</button>
-    </div>
-  </div>
-
-  <script>
-    const container = document.getElementById('imageContainer');
-
-    // 라이트박스 요소
-    const lb = document.getElementById('lightbox');
-    const lbImg = document.getElementById('lbImg');
-    const lbTitle = document.getElementById('lbTitle');
-    const lbMeta  = document.getElementById('lbMeta');
-    const lbDesc  = document.getElementById('lbDesc');
-    const lbClose = document.getElementById('lbClose');
-
-    // 메타 JSON 불러와서 썸네일 렌더링
-    fetch('files/gallery/meta.json?ts=' + Date.now(), { cache: 'no-store' })
-      .then(r => r.json())
-      .then(list => {
-        if (!Array.isArray(list)) throw new Error('meta.json 형식 오류');
-        const frag = document.createDocumentFragment();
-        list.forEach(item => {
-          const thumbSrc = item.thumb || item.src;
-          const img = document.createElement('img');
-          img.src = thumbSrc;
-          img.alt = item.title || '이미지';
-          img.loading = 'lazy';
-          img.dataset.src   = item.src || thumbSrc;
-          img.dataset.title = item.title || '';
-          const datePart = item.date ? (item.date + (item.meta ? ' · ' : '')) : '';
-          img.dataset.meta  = datePart + (item.meta || '');
-          img.dataset.desc  = item.desc || '';
-          frag.appendChild(img);
-        });
-        container.appendChild(frag);
-      })
-      .catch(err => {
-        console.error('meta.json 로드 실패:', err);
-        container.innerHTML = '<p style="opacity:.7">이미지 목록을 불러오지 못했습니다.</p>';
-      });
-
-    // 썸네일 클릭 → 라이트박스 열기
-    container.addEventListener('click', (e) => {
-      const t = e.target;
-      if (t && t.tagName === 'IMG') {
-        lbImg.src = t.dataset.src || t.src;
-        lbImg.alt = t.alt || '이미지';
-        lbTitle.textContent = t.dataset.title || '';
-        lbMeta.textContent  = t.dataset.meta  || '';
-        lbDesc.textContent  = t.dataset.desc  || '';
-        lb.classList.add('open');
-        lb.setAttribute('aria-hidden','false');
-        document.body.style.overflow = 'hidden';
-      }
-    });
-
-    // 라이트박스 닫기
-    function closeLB(){
-      lb.classList.remove('open');
-      lb.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-      setTimeout(()=>{ lbImg.removeAttribute('src'); }, 200);
-    }
-    lbClose.addEventListener('click', closeLB);
-    lb.addEventListener('click', (e)=>{ if(e.target === lb) closeLB(); });
-    window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && lb.classList.contains('open')) closeLB(); });
-  </script>
+  <button class="to-top" type="button" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+  <script src="assets/js/site.js" defer></script>
 </body>
 </html>
