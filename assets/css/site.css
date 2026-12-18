@@ -227,11 +227,12 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .poster:hover img { transform: scale(1.05); }
 
 /* ---------- 갤러리 ---------- */
-.masonry { columns: 3 260px; column-gap: 14px; }
+.masonry { display: flex; gap: 14px; align-items: flex-start; }
+.masonry .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .masonry button {
-  display: block; width: 100%; margin: 0 0 14px; padding: 0; border: 0; cursor: zoom-in;
+  display: block; width: 100%; margin: 0; padding: 0; border: 0; cursor: zoom-in;
   border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2);
-  break-inside: avoid; box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm);
 }
 .masonry img { width: 100%; height: auto; transition: transform .5s ease, filter .3s ease; }
 .masonry button:hover img { transform: scale(1.04); }
@@ -384,8 +385,7 @@ dialog.modal.lb .modal-close { position: fixed; }
 @media (max-width: 520px) {
   .poster-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .poster .cap strong { font-size: .92rem; }
-  .masonry { columns: 2; column-gap: 10px; }
-  .masonry button { margin-bottom: 10px; }
+  .masonry, .masonry .col { gap: 10px; }
 }
 :root[data-theme="dark"] .btn.primary,
 :root[data-theme="dark"] .btn.primary:hover,

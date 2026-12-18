@@ -180,9 +180,31 @@
       let list;
       try { list = await loadJSON("files/gallery/meta.json"); }
       catch (e) { el.innerHTML = `<p class="empty">사진을 불러오지 못했어요.</p>`; return; }
-      el.innerHTML = list.map((g, i) =>
-        `<button type="button" data-i="${i}" aria-label="${esc(g.title)} 크게 보기"><img src="${esc(url(g.thumb || g.src))}" alt="${esc(g.title)}" loading="lazy"></button>`).join("");
-      reveal($$("button", el));
+      const btns = list.map((g, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.i = i;
+        b.setAttribute("aria-label", `${g.title} 크게 보기`);
+        b.innerHTML = `<img src="${esc(url(g.thumb || g.src))}" alt="${esc(g.title)}"${g.w && g.h ? ` width="${g.w}" height="${g.h}"` : ""} loading="lazy">`;
+        return b;
+      });
+      // 사진을 한 장씩 '지금 가장 짧은 열'에 넣어서 열 높이를 고르게 맞춤
+      let colCount = 0;
+      const layout = () => {
+        const n = el.clientWidth >= 780 ? 3 : 2;
+        if (n === colCount) return;
+        colCount = n;
+        const cols = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "col"; return c; });
+        const heights = new Array(n).fill(0);
+        btns.forEach((b, i) => {
+          const g = list[i], k = heights.indexOf(Math.min(...heights));
+          cols[k].appendChild(b);
+          heights[k] += (g.w && g.h ? g.h / g.w : 1) + 0.05;   // 0.05 = 사진 사이 간격 몫
+        });
+        el.replaceChildren(...cols);
+      };
+      layout();
+      window.addEventListener("resize", layout);
+      reveal(btns);
 
       const dlg = $("#lbDialog"), img = $("img", dlg), cap = $("figcaption", dlg);
       let cur = 0;

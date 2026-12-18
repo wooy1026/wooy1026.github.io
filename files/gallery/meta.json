@@ -6,7 +6,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/1.jpg",
-    "large": "files/gallery/large/1.jpg"
+    "large": "files/gallery/large/1.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/2.jpg",
@@ -15,7 +17,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/2.jpg",
-    "large": "files/gallery/large/2.jpg"
+    "large": "files/gallery/large/2.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/3.jpg",
@@ -24,7 +28,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/3.jpg",
-    "large": "files/gallery/large/3.jpg"
+    "large": "files/gallery/large/3.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/4.jpg",
@@ -33,7 +39,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/4.jpg",
-    "large": "files/gallery/large/4.jpg"
+    "large": "files/gallery/large/4.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/5.jpg",
@@ -42,7 +50,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/5.jpg",
-    "large": "files/gallery/large/5.jpg"
+    "large": "files/gallery/large/5.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/6.jpg",
@@ -51,7 +61,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/6.jpg",
-    "large": "files/gallery/large/6.jpg"
+    "large": "files/gallery/large/6.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/7.jpg",
@@ -60,7 +72,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/7.jpg",
-    "large": "files/gallery/large/7.jpg"
+    "large": "files/gallery/large/7.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/8.jpg",
@@ -69,7 +83,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/8.jpg",
-    "large": "files/gallery/large/8.jpg"
+    "large": "files/gallery/large/8.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/9.jpg",
@@ -78,7 +94,9 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/9.jpg",
-    "large": "files/gallery/large/9.jpg"
+    "large": "files/gallery/large/9.jpg",
+    "w": 540,
+    "h": 720
   },
   {
     "src": "files/gallery/10.jpg",
@@ -87,6 +105,8 @@
     "meta": "Shot on iPhone",
     "desc": "",
     "thumb": "files/gallery/thumb/10.jpg",
-    "large": "files/gallery/large/10.jpg"
+    "large": "files/gallery/large/10.jpg",
+    "w": 540,
+    "h": 720
   }
 ]
